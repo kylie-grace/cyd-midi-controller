@@ -56,8 +56,13 @@ Current state: code commit fefcfed builds successfully; 65 host groups pass.
 Build 20261205-021337-cydmidicontroller-95fd809c produces a 765,136-byte raw app,
 SHA-256 21ba520567ccc734e37fcec150ecbc18a962ef8576960f44de29edb88cefbc1f.
 Image checksum/appended hash, final linked safety wrappers and host-only install
-dry run pass. It is not installed or hardware-qualified: the recorded Freenove
-is currently absent from USB. See the coordinating repository's docs/STATUS.md,
+dry run pass. This exact raw app is installed in a new native-allocated OTA3
+slot (0xAC0000 / 0xC0000), leaving 4.5 MiB unallocated. Independent stock-ROM
+device-digest checks confirm the candidate and unchanged old apps, bootloader,
+coredump, Outrigger store and unused tail. Table/NVS/OTA validation passes; only
+expected app registration/last-app/bond-owner metadata changed. Fresh full flash
+backup and SD library checksum/safe eject are verified. A first boot was requested;
+physical screen/touch/Launcher return and USB/FM1/BLE qualification are pending. See the coordinating repository's docs/STATUS.md,
 docs/CYD_MIDI_INSTALL.md and issue 11 for actual installed state. Compilation
 and host mocks do not establish real display/touch, USB/FM1 or BLE operation.
 The core's inherited arduino-lib-builder app descriptor is not this source's
@@ -72,4 +77,5 @@ notices, with SensorLib notice. SDK/Arduino and bundled component obligations
 remain separate; private builds are not public-distribution clearance. No GPL
 FM1 Buddy/Outrigger application or Freenove noncommercial source was copied.
 Preserve source history, notices and eventual LGPL relinking materials when
-preparing any future public binary release; public publication is not authorized.
+preparing any future public binary release. Public source-fork publication is
+authorized; public binary/package distribution has separate unresolved obligations.
