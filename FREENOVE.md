@@ -52,10 +52,16 @@ back up live data, then let Launcher allocate an independent app slot. Current
 capacity is not a permanent four/five-app layout. Existing original backups,
 app/store ownership and recovery instructions remain authoritative.
 
-Current state: port source and host checks in progress, not yet compiled or
-hardware-qualified. See the coordinating repository's docs/STATUS.md and issue11
-for actual installed state. Compilation and host mocks do not establish real
-display/touch, USB/FM1 or BLE operation.
+Current state: code commit fefcfed builds successfully; 65 host groups pass.
+Build 20261205-021337-cydmidicontroller-95fd809c produces a 765,136-byte raw app,
+SHA-256 21ba520567ccc734e37fcec150ecbc18a962ef8576960f44de29edb88cefbc1f.
+Image checksum/appended hash, final linked safety wrappers and host-only install
+dry run pass. It is not installed or hardware-qualified: the recorded Freenove
+is currently absent from USB. See the coordinating repository's docs/STATUS.md,
+docs/CYD_MIDI_INSTALL.md and issue 11 for actual installed state. Compilation
+and host mocks do not establish real display/touch, USB/FM1 or BLE operation.
+The core's inherited arduino-lib-builder app descriptor is not this source's
+version; identify the candidate by raw SHA/build manifest and runtime status.
 
 ## Licensing
 
