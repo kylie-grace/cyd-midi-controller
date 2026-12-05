@@ -1,3 +1,5 @@
+> **Freenove / Launcher integration:** read [FREENOVE_PLATFORM.md](FREENOVE_PLATFORM.md) for this branch's changes, build identity, license boundaries and actual qualification. Upstream documentation is preserved below.
+
 # CYD MIDI Controller
 
 The maintained private Freenove FNK0104S / Launcher port is documented in

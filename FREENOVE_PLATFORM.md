@@ -1,0 +1,47 @@
+# CYD MIDI Controller — Freenove platform integration
+
+This branch preserves the original project and adds a documented downstream
+integration. Upstream README content remains below its entry-point link.
+The guide does not change source/dependency license boundaries.
+
+- Original source: https://github.com/NickCulbertson/CYD-MIDI-Controller
+- Retained base: 953f2a13fc897524b247a07620cf1e331b808782
+- Reviewed development head: 27fc849e8b864b39c830d1de5c0284100c513afa
+- Qualified code checkpoint: fefcfedc2b5b39800faaecdbcb36f6a8e5cd33c1
+- Root source license: MIT; dependencies/assets remain separate.
+
+## Downstream changes and date
+
+Modified by ESP32 Platform contributors during 2026-11-22 through 2026-12-05;
+this integration/publication note was prepared 2026-12-05. Original authorship,
+source history and required notices are retained.
+
+Preserves KEYS, BEATS, ZEN, DROP, RNG, XY PAD, ARP, GRID, CHORD and LFO. Adds a FNK0104S scaled differential display/touch adapter, USB MIDI host alongside conditional NimBLE/BLE, checked Launcher return, NVS-erase guards and isolated nonpersistent BLE storage. This is the strongest source-family match to the screenshot, not an identified exact Paul fork.
+
+## Build and source
+
+Read [Freenove build/transport](FREENOVE.md) and freenove-build.json. Use installed Arduino CLI1.5.1/core3.3.12 full NimBLE/TinyUSB SDK and exact library pins. platformio.ini only stages dependencies. Preserve case-sensitive CYD-MIDI-Controller sketch naming and both linker wraps.
+
+The maintained workstation builds are recorded; a fresh external developer
+machine has not been qualified. A documentation/notice-only publication commit
+is not a new firmware build or physical result.
+
+## Integration and data ownership
+
+The 765136-byte raw app from code fefcfed has validated image hashes and linked safeguards. It is not installed or hardware tested. USB host takes the shared PHY; no PC serial connection is promised while a pedal is attached. Real USB/FM1 and BLE compatibility remain tests.
+
+On managed firmware install only a measured/checksummed ESP32-S3 raw app through
+Launcher after verified current flash/SD backups and live ownership checks.
+Never substitute a generated factory image, bootloader or partition table.
+Use dynamic allocation rather than reserving all remaining flash for an app.
+
+## Qualification
+
+Compiled; 65 host groups pass; not installed or hardware tested.
+
+Source inspection, host tests, successful compilation, ROM image verification
+and actual hardware/owner use are distinct. Detailed pedal/update/store, second
+Mac, outage/hold/profile and full-image restoration checks must not be inferred
+from another result. Public binary/license clearance is separate from source
+publication. No private backups, runtime pairing state or test ZIPs are included
+as approved public artifacts.
