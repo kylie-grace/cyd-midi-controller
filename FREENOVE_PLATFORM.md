@@ -34,7 +34,14 @@ is not a new firmware build or physical result.
 
 ## Integration and data ownership
 
-The initially installed765136-byte raw app from code fefcfed has validated image hashes and linked safeguards. It is installed and independently ROM-verified in a new dynamic slot; 4.5 MiB remains free. Owner photo confirms the initial menu is visible; touch/return and MIDI qualification are pending. USB host takes the shared PHY; no PC serial connection is promised while a pedal is attached. Real USB/FM1 and BLE compatibility remain tests.
+The current765056-byte raw app, code e2a42ea /0.1.0-launcher.2, is installed
+and independently ROM-verified in the existing OTA3 slot. Settings/boot/table/OTA
+prefix is byte-identical; all other apps, entire Outrigger store and unused tail
+match the verified baseline before/after.4.5MiB remains free, with no store resize.
+The initial .1 menu and visible Launcher return are owner-confirmed; updated UI
+acceptance, automatic USB return and real MIDI remain pending. USB host takes the
+shared PHY, so PC serial is not promised while it runs. Actual USB/FM1/BLE
+compatibility requires separate tests.
 
 On managed firmware install only a measured/checksummed ESP32-S3 raw app through
 Launcher after verified current flash/SD backups and live ownership checks.
