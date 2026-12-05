@@ -1,13 +1,9 @@
-# Freenove Launcher port
+# Freenove development guidance
 
-Read F:\ESP32Platform\src\esp32-platform\AGENTS.md and docs/STATUS.md,
-docs/AUTHORIZATION.md and docs/CYD_MIDI_FEASIBILITY.md there first. Dot-source
-its scripts/Enter-Project.ps1 for every shell. All project writes remain on F:.
-This task has a cumulative1GB additional-use allowance and a recorded free-space
-floor in audit/cyd-midi-storage-budget.json. Use the bounded runner for installs
-and builds; no deletions or new large SDK/toolchain downloads. Keep original
-MIT history/notices and all ten modes. Generic/original-board behavior remains
-available; isolate Freenove changes under CYD_FREENOVE. Install only a measured
-raw app through the managed platform, never this build-only partition table.
-Only the recorded Freenove identity may be accessed; ignore the owner's other
-ESP32. No public publication, pedal updates or Mac changes are authorized here.
+Read FREENOVE_PLATFORM.md, README.md and this component's build, dependency and test documentation. Preserve upstream history and source/third-party notices.
+
+Keep private settings, credentials, pairing state and backups out of Git. Build only a measured raw app for managed installation; never overwrite another app, store, bootloader or table with a standalone factory bundle. Source, host tests, compile, readback and physical qualification are separate.
+
+Use explicit approved development/cache/temp paths. In the maintainer's private workspace, also follow its coordinating AGENTS/AUTHORIZATION files. External contributors should use suitable local paths, not assume that private workstation paths exist.
+
+Keep all ten modes and gate the Freenove path with CYD_FREENOVE. Preserve the SDK/library pins and both persistent-safety linker wraps. Actual display/touch/FM1/BLE testing remains incomplete.
