@@ -10,4 +10,5 @@ MIT history/notices and all ten modes. Generic/original-board behavior remains
 available; isolate Freenove changes under CYD_FREENOVE. Install only a measured
 raw app through the managed platform, never this build-only partition table.
 Only the recorded Freenove identity may be accessed; ignore the owner's other
-ESP32. No public publication, pedal updates or Mac changes are authorized here.
+ESP32. Public source-fork preparation follows the umbrella AUTHORIZATION amendment.
+Public binaries, pedal updates, Mac changes and upstream outreach remain separate.

@@ -33,7 +33,7 @@ inline Span changedSpan(const uint16_t *current, const uint16_t *previous, int w
 }
 } // namespace cydboard
 
-#if defined(CYD_FREENOVE)
+#if defined(CYD_FREENOVE) && !defined(CYD_MENU_HOST_TEST)
 #include <TFT_eSPI.h>
 
 // TFT_eSprite provides the same primitive/text interface used by every mode.

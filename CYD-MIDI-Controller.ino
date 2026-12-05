@@ -21,6 +21,7 @@
 #include <host/ble_gatt.h>
 #include "midi_host.h"
 #include "launcher_return.h"
+#include "menu_layout.h"
 #endif
 
 // Include mode files
@@ -108,6 +109,10 @@ AppIcon apps[] = {
   {"LFO", "", 0xAFE5, LFO}             // Light Green
 };
 
+#if defined(CYD_FREENOVE)
+static_assert(sizeof(apps) / sizeof(apps[0]) <= 10,
+              "Freenove menu needs a new layout before adding more than ten modes");
+#endif
 int numApps = 10;
 
 bool midiIsConnected() {
@@ -396,56 +401,51 @@ void loop() {
 void drawMenu() {
   tft.fillScreen(THEME_BG);
   
-  // Header
+#if defined(CYD_FREENOVE)
+  // Keep navigation in one compact strip; the MIDI modes own the main area.
+  tft.fillRect(0, 0, 320, cydmenu::HeaderHeight, THEME_SURFACE);
+  tft.drawFastHLine(0, cydmenu::HeaderHeight, 320, THEME_PRIMARY);
+  tft.setTextColor(THEME_PRIMARY, THEME_SURFACE);
+  tft.drawString("MIDI CONTROLLER", 8, 10, 2);
+  const auto home = cydmenu::Launcher;
+  drawRoundButton(home.x, home.y, home.w, home.h, "Launcher", THEME_PRIMARY);
+  tft.setTextColor(midiIsConnected() ? THEME_SUCCESS : THEME_TEXT_DIM, THEME_BG);
+  tft.drawCentreString(midiConnectionLabel(), 160, cydmenu::StatusY, 1);
+  const int iconSize = cydmenu::IconSize;
+#else
+  // Original CYD presentation and geometry are retained.
   tft.fillRect(0, 0, 320, 50, THEME_SURFACE);
   tft.drawFastHLine(0, 50, 320, THEME_PRIMARY);
   tft.setTextColor(THEME_PRIMARY, THEME_SURFACE);
   tft.drawCentreString("MIDI CONTROLLER", 160, 12, 4);
   tft.setTextColor(THEME_TEXT_DIM, THEME_SURFACE);
-#if defined(CYD_FREENOVE)
-  tft.drawCentreString("Freenove 4-inch", 160, 32, 2);
-#else
   tft.drawCentreString("Cheap Yellow Display", 160, 32, 2);
-#endif
-  
-  // Version number
-  tft.setTextColor(THEME_TEXT_DIM, THEME_SURFACE);
-#if defined(CYD_FREENOVE)
-  tft.drawString("v0.1L", 278, 37, 1);
-#else
   tft.drawString("v0.1", 280, 37, 1);
-#endif
-  
-  // Dynamic grid layout - 5 icons per row
   int iconSize = 40;
-  int spacing = 8;  // Slightly smaller spacing for 5 columns
-  int cols = 5;  // Always 5 icons per row
-  int rows = (numApps + cols - 1) / cols;  // Calculate needed rows
+  int spacing = 8;
+  int cols = 5;
   int startX = (320 - (cols * iconSize + (cols-1) * spacing)) / 2;
   int startY = 65;
-  
-  // Connection status
-#if defined(CYD_FREENOVE)
-  tft.setTextColor(midiIsConnected() ? THEME_SUCCESS : THEME_TEXT_DIM, THEME_BG);
-  tft.drawCentreString(midiConnectionLabel(), 160, 183, 1);
-  drawRoundButton(80, 199, 160, 30, "Launcher", THEME_PRIMARY);
-#else
   if (!deviceConnected) {
     tft.setTextColor(THEME_ERROR, THEME_BG);
     tft.drawCentreString("BLE WAITING...", 160, 210, 2);
   } else {
-    // Clear the waiting message when connected
     tft.fillRect(100, 200, 120, 20, THEME_BG);
   }
   tft.setTextColor(deviceConnected ? THEME_SUCCESS : THEME_ERROR, THEME_BG);
   tft.drawString(deviceConnected ? "●" : "○", 290, 55, 2);
 #endif
-  
+
   for (int i = 0; i < numApps; i++) {
+#if defined(CYD_FREENOVE)
+    const auto bounds = cydmenu::icon(i);
+    const int x = bounds.x, y = bounds.y;
+#else
     int col = i % cols;
     int row = i / cols;
     int x = startX + col * (iconSize + spacing);
     int y = startY + row * (iconSize + spacing + 15);
+#endif
     
     // App icon background
     uint16_t iconColor = apps[i].color;
@@ -462,7 +462,12 @@ void drawMenu() {
     
     // App name
     tft.setTextColor(THEME_TEXT, THEME_BG);
+#if defined(CYD_FREENOVE)
+    tft.drawCentreString(apps[i].name, x + iconSize/2,
+                         y + iconSize + cydmenu::LabelGap, cydmenu::LabelFont);
+#else
     tft.drawCentreString(apps[i].name, x + iconSize/2, y + iconSize + 5, 1);
+#endif
   }
 }
 
@@ -595,15 +600,17 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
 
 void handleMenuTouch() {
 #if defined(CYD_FREENOVE)
-  if (isButtonPressed(80, 199, 160, 30)) {
+  if (cydmenu::Launcher.contains(touch.x, touch.y)) {
     if (!cydReturnToLauncher()) {
       tft.setTextColor(THEME_ERROR, THEME_BG);
-      tft.fillRect(0, 179, 320, 17, THEME_BG);
-      tft.drawCentreString("Return unavailable. Try again.", 160, 183, 1);
+      tft.fillRect(0, cydmenu::StatusTop, 320, 240 - cydmenu::StatusTop, THEME_BG);
+      tft.drawCentreString("Return unavailable. Try again.", 160, cydmenu::StatusY, 1);
     }
     return;
   }
-#endif
+  const int index = cydmenu::modeAt(touch.x, touch.y, numApps);
+  if (index >= 0) enterMode(apps[index].mode);
+#else
   int iconSize = 40;
   int spacing = 8;  // Matching the drawMenu spacing
   int cols = 5;     // Always 5 icons per row
@@ -621,6 +628,7 @@ void handleMenuTouch() {
       return;
     }
   }
+#endif
 }
 
 void enterMode(AppMode mode) {
