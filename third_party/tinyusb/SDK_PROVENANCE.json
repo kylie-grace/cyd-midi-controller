@@ -1,0 +1,14 @@
+{
+  "inspection": "Read-only existing SDK headers and nm symbols; no USB operation or build",
+  "framework_pin": "https://github.com/bmorcelli/myLibBuilder/releases/download/builds/launcher_keyboot_esp32-arduino-libs-20260910-173758.tar.gz",
+  "installed_package_version": "5.5.4+sha.735507283d",
+  "tinyusb_header_version": "0.20.1",
+  "midi_host_header": "esp32s3/include/arduino_tinyusb/tinyusb/src/class/midi/midi_host.h",
+  "midi_host_header_sha256": "e06d57d422f4e48141c0ec690d5cb817ec2906b18994d1583eccda4dd08ce062",
+  "archive": "esp32s3/lib/libarduino_tinyusb.a",
+  "archive_sha256": "1b3c30ea684d631a09cb73e7679db344281fd9df2757d4230bab58e101245a44",
+  "license": "MIT, Copyright (c) 2019 Ha Thach (tinyusb.org), retained from MIDI host header",
+  "new_driver_source_downloaded": false,
+  "gpl_application_source_copied": false,
+  "hardware_tested": false
+}

@@ -4,12 +4,19 @@
  *******************************************************************/
 
 #include <SPI.h>
+#if !defined(CYD_FREENOVE)
 #include <XPT2046_Touchscreen.h>
+#endif
 #include <TFT_eSPI.h>
 #include <BLEDevice.h>
 #include <BLEUtils.h>
 #include <BLEServer.h>
 #include <BLE2902.h>
+#if defined(CYD_FREENOVE)
+#include <atomic>
+#include "midi_host.h"
+#include "launcher_return.h"
+#endif
 
 // Include mode files
 #include "keyboard_mode.h"
@@ -33,13 +40,23 @@
 #define XPT2046_CS 33
 
 // Global objects
+#if defined(CYD_FREENOVE)
+CydDisplay tft;
+#else
 SPIClass mySpi = SPIClass(VSPI);
 XPT2046_Touchscreen ts(XPT2046_CS, XPT2046_IRQ);
 TFT_eSPI tft = TFT_eSPI();
+#endif
 
 // BLE MIDI globals
 BLECharacteristic *pCharacteristic;
+#if defined(CYD_FREENOVE)
+std::atomic<bool> deviceConnected{false};
+static std::atomic<bool> bleUiChanged{false};
+static std::atomic<uint32_t> bleRoute{0x00ff0000U};
+#else
 bool deviceConnected = false;
+#endif
 uint8_t midiPacket[] = {0x80, 0x80, 0x00, 0x60, 0x7F};
 esp_gatt_if_t midiGattsIf = ESP_GATT_IF_NONE;
 volatile uint16_t midiConnId = 0;
@@ -86,13 +103,71 @@ AppIcon apps[] = {
 
 int numApps = 10;
 
+bool midiIsConnected() {
+#if defined(CYD_FREENOVE)
+  return deviceConnected.load() || cydmidiusb::connected();
+#else
+  return deviceConnected;
+#endif
+}
+
+const char* midiConnectionLabel() {
+#if defined(CYD_FREENOVE)
+  if (deviceConnected.load() && cydmidiusb::connected()) return "USB + Bluetooth connected";
+  if (cydmidiusb::connected()) return "USB MIDI connected";
+#endif
+  return deviceConnected ? "Bluetooth connected" : "USB / Bluetooth waiting";
+}
+
+#if defined(CYD_FREENOVE)
+void cydSendBleMidi(uint8_t cmd, uint8_t note, uint8_t vel) {
+  if (!deviceConnected.load() || !pCharacteristic ||
+      (midiCccd && !midiCccd->getNotifications())) return;
+  const uint32_t route = bleRoute.load();
+  const auto interfaceId = static_cast<esp_gatt_if_t>(route >> 16);
+  if (interfaceId == ESP_GATT_IF_NONE) return;
+  uint8_t packet[5] = {midiPacket[0], midiPacket[1], cmd, note, vel};
+  esp_ble_gatts_send_indicate(interfaceId, route & 0xffffU,
+      pCharacteristic->getHandle(), sizeof(packet), packet, false);
+}
+
+static void pollCydConsole() {
+  static char line[40];
+  static size_t used = 0;
+  static bool overflow = false;
+  while (Serial.available()) {
+    const char ch = Serial.read();
+    if (ch == '\r') continue;
+    if (ch != '\n') {
+      if (used + 1 < sizeof(line)) line[used++] = ch;
+      else overflow = true;
+      continue;
+    }
+    line[used] = 0;
+    if (!overflow && !strcmp(line, "status")) {
+      Serial.printf("{\"app\":\"CYDMidiController\",\"version\":\"%s\",\"usb\":%s,\"ble\":%s,\"launcher\":%s}\n",
+          CYD_PLATFORM_VERSION, cydmidiusb::connected() ? "true" : "false",
+          deviceConnected.load() ? "true" : "false", cydLauncherAvailable() ? "true" : "false");
+    } else if (!overflow && !strcmp(line, "launcher")) {
+      if (!cydReturnToLauncher()) Serial.println("ERR Launcher return unavailable or cleanup incomplete");
+    } else Serial.println("ERR use status or launcher");
+    used = 0;
+    overflow = false;
+  }
+}
+#endif
+
 class MIDICallbacks: public BLEServerCallbacks {
     void onConnect(BLEServer* pServer) {
       deviceConnected = true;
+#if defined(CYD_FREENOVE)
+      bleUiChanged.store(true);
+#else
       if (currentMode == MENU) {
         drawMenu(); // Redraw menu to clear "BLE WAITING..."
       }
       updateStatus();
+#endif
     }
     void onConnect(BLEServer* pServer, esp_ble_gatts_cb_param_t* param) {
       // BLE MIDI asks for a connection interval of 15 ms or less (units of 1.25 ms: 11.25-15 ms),
@@ -101,6 +176,9 @@ class MIDICallbacks: public BLEServerCallbacks {
     }
     void onDisconnect(BLEServer* pServer) {
       deviceConnected = false;
+#if defined(CYD_FREENOVE)
+      bleUiChanged.store(true);
+#else
       if (currentMode == MENU) {
         drawMenu(); // Redraw menu to show "BLE WAITING..."
       }
@@ -109,6 +187,7 @@ class MIDICallbacks: public BLEServerCallbacks {
       for (int i = 0; i < 128; i++) {
         sendMIDI(0x80, i, 0);
       }
+#endif
       // Restart advertising so new connections can be made
       BLEDevice::startAdvertising();
     }
@@ -118,6 +197,11 @@ class MIDICallbacks: public BLEServerCallbacks {
 // sendMIDI notifies from its own buffer and never stores into the characteristic, so a read of it always
 // returns no data, as BLE MIDI requires (e.g. when a computer or phone reconnects).
 void midiGattsEvents(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_if, esp_ble_gatts_cb_param_t *param) {
+#if defined(CYD_FREENOVE)
+  if (event == ESP_GATTS_CONNECT_EVT)
+    bleRoute.store((static_cast<uint32_t>(gatts_if) << 16) | param->connect.conn_id);
+  if (event == ESP_GATTS_DISCONNECT_EVT) bleRoute.store(0x00ff0000U);
+#endif
   if (event == ESP_GATTS_REG_EVT || event == ESP_GATTS_CONNECT_EVT)
     midiGattsIf = gatts_if;
   if (event == ESP_GATTS_CONNECT_EVT)
@@ -134,6 +218,14 @@ class MIDICharacteristicCallbacks: public BLECharacteristicCallbacks {
 
 void setup() {
   Serial.begin(115200);
+#if defined(CYD_FREENOVE)
+  Serial.setTxTimeoutMs(0);
+  if (!cydBoardBegin()) {
+    Serial.println("ERR display/touch/PSRAM initialization failed");
+    while (true) delay(1000);
+  }
+  Serial.printf("CYD MIDI Controller %s\n", CYD_PLATFORM_VERSION);
+#else
   
   // Touch setup
   mySpi.begin(XPT2046_CLK, XPT2046_MISO, XPT2046_MOSI, XPT2046_CS);
@@ -145,6 +237,7 @@ void setup() {
   tft.setRotation(1);
   pinMode(21, OUTPUT);
   digitalWrite(21, HIGH);
+#endif
   
   // BLE MIDI Setup
   Serial.println("Initializing BLE MIDI...");
@@ -188,6 +281,9 @@ void setup() {
   advertising->setScanResponse(true);
   advertising->start();
   Serial.println("BLE Advertising started - Device discoverable as 'CYD MIDI'");
+#if defined(CYD_FREENOVE)
+  if (!cydmidiusb::begin()) Serial.println("USB MIDI host unavailable; Bluetooth remains available");
+#endif
   
   // Initialize mode systems
   initializeKeyboardMode();
@@ -203,9 +299,20 @@ void setup() {
   drawMenu();
   updateStatus();
   Serial.println("MIDI Controller ready!");
+#if defined(CYD_FREENOVE)
+  cydPresent();
+#endif
 }
 
 void loop() {
+#if defined(CYD_FREENOVE)
+  pollCydConsole();
+  cydmidiusb::poll();
+  static unsigned lastLinks = 0;
+  const unsigned links = (deviceConnected.load() ? 1U : 0U) | (cydmidiusb::connected() ? 2U : 0U);
+  if ((bleUiChanged.exchange(false) || links != lastLinks) && currentMode == MENU) drawMenu();
+  lastLinks = links;
+#endif
   updateTouch();
   
   switch (currentMode) {
@@ -244,7 +351,13 @@ void loop() {
       break;
   }
   
+#if defined(CYD_FREENOVE)
+  cydPresent();
+  const uint32_t pauseStarted = millis();
+  while (millis() - pauseStarted < 20) { cydmidiusb::poll(); delay(1); }
+#else
   delay(20);
+#endif
 }
 
 void drawMenu() {
@@ -256,11 +369,19 @@ void drawMenu() {
   tft.setTextColor(THEME_PRIMARY, THEME_SURFACE);
   tft.drawCentreString("MIDI CONTROLLER", 160, 12, 4);
   tft.setTextColor(THEME_TEXT_DIM, THEME_SURFACE);
+#if defined(CYD_FREENOVE)
+  tft.drawCentreString("Freenove 4-inch", 160, 32, 2);
+#else
   tft.drawCentreString("Cheap Yellow Display", 160, 32, 2);
+#endif
   
   // Version number
   tft.setTextColor(THEME_TEXT_DIM, THEME_SURFACE);
+#if defined(CYD_FREENOVE)
+  tft.drawString("v0.1L", 278, 37, 1);
+#else
   tft.drawString("v0.1", 280, 37, 1);
+#endif
   
   // Dynamic grid layout - 5 icons per row
   int iconSize = 40;
@@ -271,6 +392,11 @@ void drawMenu() {
   int startY = 65;
   
   // Connection status
+#if defined(CYD_FREENOVE)
+  tft.setTextColor(midiIsConnected() ? THEME_SUCCESS : THEME_TEXT_DIM, THEME_BG);
+  tft.drawCentreString(midiConnectionLabel(), 160, 183, 1);
+  drawRoundButton(80, 199, 160, 30, "Launcher", THEME_PRIMARY);
+#else
   if (!deviceConnected) {
     tft.setTextColor(THEME_ERROR, THEME_BG);
     tft.drawCentreString("BLE WAITING...", 160, 210, 2);
@@ -280,6 +406,7 @@ void drawMenu() {
   }
   tft.setTextColor(deviceConnected ? THEME_SUCCESS : THEME_ERROR, THEME_BG);
   tft.drawString(deviceConnected ? "●" : "○", 290, 55, 2);
+#endif
   
   for (int i = 0; i < numApps; i++) {
     int col = i % cols;
@@ -434,6 +561,16 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
 }
 
 void handleMenuTouch() {
+#if defined(CYD_FREENOVE)
+  if (isButtonPressed(80, 199, 160, 30)) {
+    if (!cydReturnToLauncher()) {
+      tft.setTextColor(THEME_ERROR, THEME_BG);
+      tft.fillRect(0, 179, 320, 17, THEME_BG);
+      tft.drawCentreString("Return unavailable. Try again.", 160, 183, 1);
+    }
+    return;
+  }
+#endif
   int iconSize = 40;
   int spacing = 8;  // Matching the drawMenu spacing
   int cols = 5;     // Always 5 icons per row

@@ -313,7 +313,7 @@ void updateArpeggiator() {
 }
 
 void playArpNote() {
-  if (!deviceConnected) return;
+  if (!midiIsConnected()) return;
   
   // Turn off previous note
   if (arp.currentNote != -1) {

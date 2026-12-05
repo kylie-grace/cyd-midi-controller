@@ -214,7 +214,7 @@ void updateSequencer() {
 }
 
 void playSequencerStep() {
-  if (!deviceConnected) return;
+  if (!midiIsConnected()) return;
   
   int drumNotes[] = {36, 38, 42, 46}; // Kick, Snare, Hi-hat, Open Hi-hat
   int noteLengths[] = {200, 150, 50, 300}; // Note lengths in ms

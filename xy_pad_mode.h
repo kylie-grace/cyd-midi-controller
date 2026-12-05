@@ -218,7 +218,7 @@ void updateXYValues(int touchX, int touchY) {
 }
 
 void sendXYValues() {
-  if (deviceConnected) {
+  if (midiIsConnected()) {
     // Send X CC
     sendMIDI(0xB0, xCC, xValue);
     // Send Y CC

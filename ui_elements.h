@@ -14,15 +14,26 @@ void exitToMenu();
 // UI implementations
 void updateTouch() {
   touch.wasPressed = touch.isPressed;
+#if defined(CYD_FREENOVE)
+  int x = 0, y = 0;
+  touch.isPressed = cydReadTouch(x, y);
+  if (touch.isPressed) {
+    touch.x = x;
+    touch.y = y;
+  }
+#else
   touch.isPressed = ts.tirqTouched() && ts.touched();
+#endif
   touch.justPressed = touch.isPressed && !touch.wasPressed;
   touch.justReleased = !touch.isPressed && touch.wasPressed;
   
+#if !defined(CYD_FREENOVE)
   if (touch.isPressed) {
     TS_Point p = ts.getPoint();
     touch.x = map(p.x, 200, 3700, 0, 320);
     touch.y = map(p.y, 240, 3800, 0, 240);
   }
+#endif
 }
 
 bool isButtonPressed(int x, int y, int w, int h) {

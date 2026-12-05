@@ -258,7 +258,7 @@ void handleRandomGeneratorMode() {
 }
 
 void updateRandomGenerator() {
-  if (!randomGen.isPlaying || !deviceConnected) return;
+  if (!randomGen.isPlaying || !midiIsConnected()) return;
   
   unsigned long now = millis();
   

@@ -175,7 +175,7 @@ void handleGridPianoMode() {
     }
     
     // Turn on new note
-    if (pressedNote != -1 && deviceConnected) {
+    if (pressedNote != -1 && midiIsConnected()) {
       sendMIDI(0x90, pressedNote, 100);
     }
     

@@ -209,7 +209,7 @@ void handleAutoChordMode() {
 }
 
 void playChord(int scaleDegree, bool on) {
-  if (!deviceConnected) return;
+  if (!midiIsConnected()) return;
   
   // Get root note for this scale degree
   int rootNote;

@@ -354,7 +354,7 @@ void checkWallCollisions() {
       }
       
       if (collision) {
-        if (deviceConnected) {
+        if (midiIsConnected()) {
           sendMIDI(0x90, walls[w].note, random(70, 110));
           sendMIDI(0x80, walls[w].note, 0);
         }

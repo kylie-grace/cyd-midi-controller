@@ -2,6 +2,10 @@
 #define MIDI_UTILS_H
 
 #include "common_definitions.h"
+#if defined(CYD_FREENOVE)
+#include "midi_host.h"
+void cydSendBleMidi(uint8_t cmd, uint8_t note, uint8_t vel);
+#endif
 
 // Scale definitions
 Scale scales[] = {
@@ -18,10 +22,23 @@ const int NUM_SCALES = 6;
 // A MIDI message, as a BLE MIDI notification from its own buffer: the characteristic's stored value stays
 // empty (what a read must return), and nothing another task does can change a message on its way out
 void sendMIDI(byte cmd, byte note, byte vel) {
+#if defined(CYD_FREENOVE)
+  cydmidiusb::poll();
+  if (cydmidiusb::connected()) {
+    const uint32_t started = millis();
+    while (!cydmidiusb::send(cmd, note, vel) && cydmidiusb::connected() &&
+           millis() - started < 3) {
+      cydmidiusb::poll();
+      delay(1);
+    }
+  }
+  cydSendBleMidi(cmd, note, vel);
+#else
   if (!deviceConnected || midiGattsIf == ESP_GATT_IF_NONE) return;
   if (midiCccd != nullptr && !midiCccd->getNotifications()) return;   // not listening yet
   uint8_t packet[5] = {midiPacket[0], midiPacket[1], cmd, note, vel};  // header, timestamp, message
   esp_ble_gatts_send_indicate(midiGattsIf, midiConnId, pCharacteristic->getHandle(), sizeof packet, packet, false);
+#endif
 }
 
 int getNoteInScale(int scaleIndex, int degree, int octave) {
@@ -49,6 +66,9 @@ void stopAllModes() {
   for (int i = 0; i < 128; i++) {
     sendMIDI(0x80, i, 0);
     delay(2);
+#if defined(CYD_FREENOVE)
+    cydmidiusb::poll();
+#endif
   }
 }
 

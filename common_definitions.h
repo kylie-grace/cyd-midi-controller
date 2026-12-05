@@ -2,13 +2,22 @@
 #define COMMON_DEFINITIONS_H
 
 #include <TFT_eSPI.h>
+#if defined(CYD_FREENOVE)
+#include "board_port.h"
+#include <atomic>
+#else
 #include <XPT2046_Touchscreen.h>
+#endif
 #include <BLEDevice.h>
 
 // Color scheme
 #define THEME_BG         0x0841
 #define THEME_SURFACE    0x2945
+#if defined(CYD_FREENOVE)
+#define THEME_PRIMARY    0xF8B2
+#else
 #define THEME_PRIMARY    0x06FF
+#endif
 #define THEME_SECONDARY  0xFD20
 #define THEME_ACCENT     0x07FF
 #define THEME_SUCCESS    0x07E0
@@ -57,10 +66,20 @@ extern Scale scales[];
 extern const int NUM_SCALES;
 
 // Global objects - declared in main file
+#if defined(CYD_FREENOVE)
+extern CydDisplay tft;
+#else
 extern TFT_eSPI tft;
 extern XPT2046_Touchscreen ts;
+#endif
 extern BLECharacteristic *pCharacteristic;
+#if defined(CYD_FREENOVE)
+extern std::atomic<bool> deviceConnected;
+#else
 extern bool deviceConnected;
+#endif
+bool midiIsConnected();
+const char *midiConnectionLabel();
 extern uint8_t midiPacket[];
 class BLE2902;
 extern esp_gatt_if_t midiGattsIf;        // the GATT interface and connection sendMIDI notifies on

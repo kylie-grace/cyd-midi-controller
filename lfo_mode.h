@@ -299,7 +299,7 @@ float calculateLFOValue() {
 }
 
 void sendLFOValue(int value) {
-  if (!deviceConnected) return;
+  if (!midiIsConnected()) return;
   
   if (lfo.pitchWheelMode) {
     // Send pitchwheel (14-bit value already calculated)
