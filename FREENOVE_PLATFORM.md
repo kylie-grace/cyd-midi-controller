@@ -6,7 +6,7 @@ The guide does not change source/dependency license boundaries.
 
 - Original source: https://github.com/NickCulbertson/CYD-MIDI-Controller
 - Retained base: 953f2a13fc897524b247a07620cf1e331b808782
-- Reviewed development head: 0caaffee2b14312fea63d5acfe98d99765150330
+- Reviewed development head: e2a42ea3e3f0a035b20faaf0812933749c63cbc4
 - Qualified code checkpoint: fefcfedc2b5b39800faaecdbcb36f6a8e5cd33c1
 - Root source license: MIT; dependencies/assets remain separate.
 
@@ -18,6 +18,12 @@ source history and required notices are retained.
 
 Preserves KEYS, BEATS, ZEN, DROP, RNG, XY PAD, ARP, GRID, CHORD and LFO. Adds a FNK0104S scaled differential display/touch adapter, USB MIDI host alongside conditional NimBLE/BLE, checked Launcher return, NVS-erase guards and isolated nonpersistent BLE storage. This is the strongest source-family match to the screenshot, not an identified exact Paul fork.
 
+The roomier menu revision moves Launcher into a compact upper-right header,
+grows mode icons40→56 logical pixels, enlarges labels and makes names tappable.
+All ten modes remain; original-board and musical-mode screens are unchanged.
+Exact production menu draw/dispatch checks pass for both variants, including
+all153600 physical touch pixels. The updated firmware is not yet installed.
+
 ## Build and source
 
 Read [Freenove build/transport](FREENOVE.md) and freenove-build.json. Use installed Arduino CLI1.5.1/core3.3.12 full NimBLE/TinyUSB SDK and exact library pins. platformio.ini only stages dependencies. Preserve case-sensitive CYD-MIDI-Controller sketch naming and both linker wraps.
@@ -28,7 +34,7 @@ is not a new firmware build or physical result.
 
 ## Integration and data ownership
 
-The 765136-byte raw app from code fefcfed has validated image hashes and linked safeguards. It is installed and independently ROM-verified in a new dynamic slot; 4.5 MiB remains free. Actual screen/touch/return and MIDI qualification are pending. USB host takes the shared PHY; no PC serial connection is promised while a pedal is attached. Real USB/FM1 and BLE compatibility remain tests.
+The initially installed765136-byte raw app from code fefcfed has validated image hashes and linked safeguards. It is installed and independently ROM-verified in a new dynamic slot; 4.5 MiB remains free. Owner photo confirms the initial menu is visible; touch/return and MIDI qualification are pending. USB host takes the shared PHY; no PC serial connection is promised while a pedal is attached. Real USB/FM1 and BLE compatibility remain tests.
 
 On managed firmware install only a measured/checksummed ESP32-S3 raw app through
 Launcher after verified current flash/SD backups and live ownership checks.
@@ -37,7 +43,7 @@ Use dynamic allocation rather than reserving all remaining flash for an app.
 
 ## Qualification
 
-Installed/image-verified; 65 host groups pass; physical screen/touch/return and MIDI pending.
+Initial menu boots (owner photo). Roomier menu is implemented/host-checked, with deployment pending; touch/return and MIDI remain pending.
 
 Source inspection, host tests, successful compilation, ROM image verification
 and actual hardware/owner use are distinct. Detailed pedal/update/store, second

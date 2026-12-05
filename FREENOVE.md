@@ -79,3 +79,16 @@ FM1 Buddy/Outrigger application or Freenove noncommercial source was copied.
 Preserve source history, notices and eventual LGPL relinking materials when
 preparing any future public binary release. Public source-fork publication is
 authorized; public binary/package distribution has separate unresolved obligations.
+
+## Roomier Freenove menu
+
+Owner photo confirms the initial version boots and displays all ten mode icons;
+physical touch/return and actual MIDI qualification are separate. The next
+0.1.0-launcher.2 revision moves Launcher into a compact upper-right header.
+Icons grow from40x40 to56x56 logical pixels, with font2 names; tapping a name
+also opens its mode. Connection status stays below the grid. The shared layout
+keeps draw/hit rectangles consistent, and a compile guard caps this particular
+menu at ten modes. Original-board layout and the musical-mode screens remain
+unchanged. Actual production drawing/dispatch host checks cover both variants
+and all153600 physical touch pixels; display, fonts and return are stand-ins.
+Build/deployment and physical acceptance are recorded in the coordinating STATUS.

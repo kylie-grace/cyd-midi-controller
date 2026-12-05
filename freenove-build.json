@@ -5,7 +5,7 @@
   "maximum_image_bytes": 5505024,
   "defines": {
     "CYD_FREENOVE": "1",
-    "CYD_PLATFORM_VERSION": "\"0.1.0-launcher.1\"",
+    "CYD_PLATFORM_VERSION": "\"0.1.0-launcher.2\"",
     "USER_SETUP_LOADED": "1",
     "ST7796_DRIVER": "1",
     "TFT_WIDTH": "320",
