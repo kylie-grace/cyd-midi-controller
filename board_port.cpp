@@ -8,7 +8,7 @@
 #include <driver/gpio.h>
 #include <driver/rtc_io.h>
 #include <esp_heap_caps.h>
-#include <touch/TouchDrvFT6X36.hpp>
+#include <TouchDrv.hpp> // Public entry point also discoverable by Arduino CLI.
 
 #include <cstring>
 
