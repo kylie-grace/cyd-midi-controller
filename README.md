@@ -3,7 +3,7 @@
 This maintained source edition supports the Freenove touchscreen platform.
 Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for this component's integration, tested version and limitations.
 
-**Recorded status:** Initial menu boots (owner photo); roomier menu implemented/host-checked, deployment pending; touch/return and MIDI pending
+**Recorded status:** Roomier 0.1.0-launcher.2 installed/image-verified; updated UI acceptance, automatic USB return and real MIDI pending
 
 **Upstream:** [NickCulbertson/CYD-MIDI-Controller](https://github.com/NickCulbertson/CYD-MIDI-Controller). Original authorship, Git history and license notices are retained.
 

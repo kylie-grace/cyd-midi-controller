@@ -6,8 +6,8 @@ The guide does not change source/dependency license boundaries.
 
 - Original source: https://github.com/NickCulbertson/CYD-MIDI-Controller
 - Retained base: 953f2a13fc897524b247a07620cf1e331b808782
-- Reviewed development head: e2a42ea3e3f0a035b20faaf0812933749c63cbc4
-- Qualified code checkpoint: fefcfedc2b5b39800faaecdbcb36f6a8e5cd33c1
+- Reviewed development head: 4d3fdad96978f930608f4a94de87b4ec5da8b1b2
+- Qualified code checkpoint: e2a42ea3e3f0a035b20faaf0812933749c63cbc4
 - Root source license: MIT; dependencies/assets remain separate.
 
 ## Downstream changes and date
@@ -22,7 +22,7 @@ The roomier menu revision moves Launcher into a compact upper-right header,
 grows mode icons40→56 logical pixels, enlarges labels and makes names tappable.
 All ten modes remain; original-board and musical-mode screens are unchanged.
 Exact production menu draw/dispatch checks pass for both variants, including
-all153600 physical touch pixels. The updated firmware is not yet installed.
+all153600 physical touch pixels. The roomier765056-byte raw app is installed and independently ROM-verified in its existing slot; settings and other app/store regions are unchanged. Actual updated-UI acceptance and MIDI remain pending.
 
 ## Build and source
 
@@ -43,7 +43,7 @@ Use dynamic allocation rather than reserving all remaining flash for an app.
 
 ## Qualification
 
-Initial menu boots (owner photo). Roomier menu is implemented/host-checked, with deployment pending; touch/return and MIDI remain pending.
+Roomier 0.1.0-launcher.2 installed/image-verified; updated UI acceptance, automatic USB return and real MIDI pending.
 
 Source inspection, host tests, successful compilation, ROM image verification
 and actual hardware/owner use are distinct. Detailed pedal/update/store, second
