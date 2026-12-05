@@ -18,7 +18,7 @@ USB PHY switches to host role, so PC USB serial may disappear while this app
 runs. BLE requires a suitable MIDI central; it is not generic audio Bluetooth.
 The controller generates MIDI events, not audio or new pedal firmware.
 
-Use BACK within a mode to reach its menu, then tap Launcher at the bottom to
+Use BACK within a mode to reach its menu, then tap Launcher at the upper right to
 return. Return checks the S3 APP_TEST header, stops notes, waits a bounded time
 for USB output completion, checks USB shutdown and uses the existing timer-wake
 boot path. An unavailable Launcher/failed drain/cleanup keeps the app running
@@ -52,21 +52,27 @@ back up live data, then let Launcher allocate an independent app slot. Current
 capacity is not a permanent four/five-app layout. Existing original backups,
 app/store ownership and recovery instructions remain authoritative.
 
-Current state: code commit fefcfed builds successfully; 65 host groups pass.
-Build 20261205-021337-cydmidicontroller-95fd809c produces a 765,136-byte raw app,
-SHA-256 21ba520567ccc734e37fcec150ecbc18a962ef8576960f44de29edb88cefbc1f.
-Image checksum/appended hash, final linked safety wrappers and host-only install
-dry run pass. This exact raw app is installed in a new native-allocated OTA3
-slot (0xAC0000 / 0xC0000), leaving 4.5 MiB unallocated. Independent stock-ROM
-device-digest checks confirm the candidate and unchanged old apps, bootloader,
-coredump, Outrigger store and unused tail. Table/NVS/OTA validation passes; only
-expected app registration/last-app/bond-owner metadata changed. Fresh full flash
-backup and SD library checksum/safe eject are verified. A first boot was requested;
-physical screen/touch/Launcher return and USB/FM1/BLE qualification are pending. See the coordinating repository's docs/STATUS.md,
-docs/CYD_MIDI_INSTALL.md and issue 11 for actual installed state. Compilation
-and host mocks do not establish real display/touch, USB/FM1 or BLE operation.
-The core's inherited arduino-lib-builder app descriptor is not this source's
-version; identify the candidate by raw SHA/build manifest and runtime status.
+Current installed code is e2a42ea3e3f0a035b20faaf0812933749c63cbc4,
+version0.1.0-launcher.2. Build20261205-151339-cydmidicontroller-c874771c produces
+765056bytes, SHA256
+248c6e0342d19e3145a0d88d787eec1d1c1fa3ce3edaf8b249409529ff1a5196.
+S3 header/checksum/appended SHA and production compile pass. Prior foundation
+checks cover65 host groups; the added menu checks use actual production draw/
+dispatch functions for both boards and every153600 physical touch pixels.
+
+The new raw app is independently ROM-verified in the existingAC0000/C0000 slot.
+Fresh settings/boot prefix is byte-identical, and all other apps, entire Outrigger
+store and free tail verify before/after. No table, NVS/OTA, SD or other app write.
+There is4.5MiB unallocated space. An explicit restart was issued after verification;
+actual updated-UI acceptance and real USB/FM1/BLE qualification remain pending.
+The initial .1 menu was visible in an owner photo and returned to a visible
+Launcher, but native USB needed a manual reset before this update; automatic
+USB return is not yet qualified. The SD library still holds the older .1 image.
+
+See coordinating docs/STATUS.md, docs/CYD_MENU_UPDATE.md and issue11 for complete
+installed/recovery state. The core's generic arduino-lib-builder descriptor is
+not this source identity; use the raw SHA/build manifest and runtime version.
+Compilation, image readback, physical GUI and real MIDI are separate results.
 
 ## Licensing
 
