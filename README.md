@@ -1,4 +1,17 @@
-> **Freenove / Launcher integration:** read [FREENOVE_PLATFORM.md](FREENOVE_PLATFORM.md) for this branch's changes, build identity, license boundaries and actual qualification. Upstream documentation is preserved below.
+# CYD MIDI Controller — Freenove FNK0104S edition
+
+This maintained source edition supports the Freenove touchscreen platform.
+Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for this component's integration, tested version and limitations.
+
+**Recorded status:** Installed/image-verified; 65 host groups pass; physical screen/touch/return and MIDI pending
+
+**Upstream:** [NickCulbertson/CYD-MIDI-Controller](https://github.com/NickCulbertson/CYD-MIDI-Controller). Original authorship, Git history and license notices are retained.
+
+**Source license:** `MIT`. Dependencies and assets retain their separate terms.
+
+---
+
+## Preserved README
 
 # CYD MIDI Controller
 
