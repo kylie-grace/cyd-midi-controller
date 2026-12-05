@@ -11,9 +11,14 @@
 #include <BLEDevice.h>
 #include <BLEUtils.h>
 #include <BLEServer.h>
+#if !defined(CYD_FREENOVE)
 #include <BLE2902.h>
+#endif
 #if defined(CYD_FREENOVE)
 #include <atomic>
+#include <host/ble_hs.h>
+#include <host/ble_hs_mbuf.h>
+#include <host/ble_gatt.h>
 #include "midi_host.h"
 #include "launcher_return.h"
 #endif
@@ -53,14 +58,16 @@ BLECharacteristic *pCharacteristic;
 #if defined(CYD_FREENOVE)
 std::atomic<bool> deviceConnected{false};
 static std::atomic<bool> bleUiChanged{false};
-static std::atomic<uint32_t> bleRoute{0x00ff0000U};
+static std::atomic<uint16_t> bleNotifyConnection{BLE_HS_CONN_HANDLE_NONE};
 #else
 bool deviceConnected = false;
 #endif
 uint8_t midiPacket[] = {0x80, 0x80, 0x00, 0x60, 0x7F};
+#if !defined(CYD_FREENOVE)
 esp_gatt_if_t midiGattsIf = ESP_GATT_IF_NONE;
 volatile uint16_t midiConnId = 0;
 BLE2902 *midiCccd = nullptr;
+#endif
 
 // Touch state
 TouchState touch;
@@ -121,14 +128,14 @@ const char* midiConnectionLabel() {
 
 #if defined(CYD_FREENOVE)
 void cydSendBleMidi(uint8_t cmd, uint8_t note, uint8_t vel) {
-  if (!deviceConnected.load() || !pCharacteristic ||
-      (midiCccd && !midiCccd->getNotifications())) return;
-  const uint32_t route = bleRoute.load();
-  const auto interfaceId = static_cast<esp_gatt_if_t>(route >> 16);
-  if (interfaceId == ESP_GATT_IF_NONE) return;
+  if (!deviceConnected.load() || !pCharacteristic) return;
+  const uint16_t connection = bleNotifyConnection.load();
+  if (connection == BLE_HS_CONN_HANDLE_NONE) return;
   uint8_t packet[5] = {midiPacket[0], midiPacket[1], cmd, note, vel};
-  esp_ble_gatts_send_indicate(interfaceId, route & 0xffffU,
-      pCharacteristic->getHandle(), sizeof(packet), packet, false);
+  // The installed NimBLE API copies this local buffer into an owned mbuf.
+  // notify_custom consumes it even on error; never free it or retry implicitly.
+  auto *buffer = ble_hs_mbuf_from_flat(packet, sizeof(packet));
+  if (buffer) (void)ble_gatts_notify_custom(connection, pCharacteristic->getHandle(), buffer);
 }
 
 static void pollCydConsole() {
@@ -158,25 +165,34 @@ static void pollCydConsole() {
 #endif
 
 class MIDICallbacks: public BLEServerCallbacks {
+  public:
     void onConnect(BLEServer* pServer) {
-      deviceConnected = true;
 #if defined(CYD_FREENOVE)
+      bleNotifyConnection.store(BLE_HS_CONN_HANDLE_NONE);
+      deviceConnected = true;
       bleUiChanged.store(true);
+      // Arduino3.3.12's NimBLE wrapper sets getConnId() before this callback.
+      pServer->updateConnParams(pServer->getConnId(), 0x09, 0x0C, 0, 400);
 #else
+      deviceConnected = true;
       if (currentMode == MENU) {
         drawMenu(); // Redraw menu to clear "BLE WAITING..."
       }
       updateStatus();
 #endif
     }
+#if !defined(CYD_FREENOVE)
     void onConnect(BLEServer* pServer, esp_ble_gatts_cb_param_t* param) {
       // BLE MIDI asks for a connection interval of 15 ms or less (units of 1.25 ms: 11.25-15 ms),
       // no peripheral latency, 4 s supervision timeout. The computer or phone has the final say.
       pServer->updateConnParams(param->connect.remote_bda, 0x09, 0x0C, 0, 400);
     }
+#endif
     void onDisconnect(BLEServer* pServer) {
+      (void)pServer;
       deviceConnected = false;
 #if defined(CYD_FREENOVE)
+      bleNotifyConnection.store(BLE_HS_CONN_HANDLE_NONE);
       bleUiChanged.store(true);
 #else
       if (currentMode == MENU) {
@@ -196,24 +212,34 @@ class MIDICallbacks: public BLEServerCallbacks {
 // The GATT interface and connection id, for sendMIDI's notifications (the library keeps them private).
 // sendMIDI notifies from its own buffer and never stores into the characteristic, so a read of it always
 // returns no data, as BLE MIDI requires (e.g. when a computer or phone reconnects).
+#if !defined(CYD_FREENOVE)
 void midiGattsEvents(esp_gatts_cb_event_t event, esp_gatt_if_t gatts_if, esp_ble_gatts_cb_param_t *param) {
-#if defined(CYD_FREENOVE)
-  if (event == ESP_GATTS_CONNECT_EVT)
-    bleRoute.store((static_cast<uint32_t>(gatts_if) << 16) | param->connect.conn_id);
-  if (event == ESP_GATTS_DISCONNECT_EVT) bleRoute.store(0x00ff0000U);
-#endif
   if (event == ESP_GATTS_REG_EVT || event == ESP_GATTS_CONNECT_EVT)
     midiGattsIf = gatts_if;
   if (event == ESP_GATTS_CONNECT_EVT)
     midiConnId = param->connect.conn_id;
 }
+#endif
 
 // What a computer or phone writes to the characteristic (MIDI to the CYD, e.g. clock) is stored in it; a
 // read must still return no data. (Writes and reads both run on the BLE stack's task, one at a time.)
 class MIDICharacteristicCallbacks: public BLECharacteristicCallbacks {
+  public:
     void onRead(BLECharacteristic* characteristic) {
       characteristic->setValue((uint8_t*)"", 0);
     }
+#if defined(CYD_FREENOVE)
+    void onSubscribe(BLECharacteristic* characteristic, ble_gap_conn_desc* desc, uint16_t subValue) override {
+      if (characteristic != pCharacteristic || !desc || !deviceConnected.load()) return;
+      // Wrapper subValue bit0 is actual per-connection notification state;
+      // BLE2902::getNotifications() in this backend reports a property only.
+      if (subValue & 1U) bleNotifyConnection.store(desc->conn_handle);
+      else {
+        uint16_t previous = desc->conn_handle;
+        (void)bleNotifyConnection.compare_exchange_strong(previous, BLE_HS_CONN_HANDLE_NONE);
+      }
+    }
+#endif
 };
 
 void setup() {
@@ -242,7 +268,12 @@ void setup() {
   // BLE MIDI Setup
   Serial.println("Initializing BLE MIDI...");
   BLEDevice::init("CYD MIDI");
+#if defined(CYD_FREENOVE)
+  BLESecurity::setForceAuthentication(false); // unencrypted, nonbonding MIDI session
+#endif
+#if !defined(CYD_FREENOVE)
   BLEDevice::setCustomGattsHandler(midiGattsEvents);
+#endif
   Serial.println("BLE Device initialized");
   
   BLEServer *server = BLEDevice::createServer();
@@ -260,8 +291,10 @@ void setup() {
     BLECharacteristic::PROPERTY_NOTIFY
   );
 
+#if !defined(CYD_FREENOVE)
   midiCccd = new BLE2902();
   pCharacteristic->addDescriptor(midiCccd);
+#endif
   pCharacteristic->setCallbacks(new MIDICharacteristicCallbacks());
   service->start();
   Serial.println("BLE Service started");

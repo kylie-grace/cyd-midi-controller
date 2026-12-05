@@ -1,14 +1,16 @@
 {
-  "inspection": "Read-only existing SDK headers and nm symbols; no USB operation or build",
-  "framework_pin": "https://github.com/bmorcelli/myLibBuilder/releases/download/builds/launcher_keyboot_esp32-arduino-libs-20260910-173758.tar.gz",
-  "installed_package_version": "5.5.4+sha.735507283d",
-  "tinyusb_header_version": "0.20.1",
-  "midi_host_header": "esp32s3/include/arduino_tinyusb/tinyusb/src/class/midi/midi_host.h",
-  "midi_host_header_sha256": "e06d57d422f4e48141c0ec690d5cb817ec2906b18994d1583eccda4dd08ce062",
-  "archive": "esp32s3/lib/libarduino_tinyusb.a",
-  "archive_sha256": "1b3c30ea684d631a09cb73e7679db344281fd9df2757d4230bab58e101245a44",
-  "license": "MIT, Copyright (c) 2019 Ha Thach (tinyusb.org), retained from MIDI host header",
-  "new_driver_source_downloaded": false,
+  "inspection": "Existing installed normal Arduino SDK; no driver or SDK download",
+  "arduino_core": "3.3.12",
+  "idf": "5.5.5",
+  "tinyusb": "0.21.0",
+  "source": "https://github.com/espressif/arduino-esp32/tree/3.3.12",
+  "files_sha256": {
+    "qio_opi/include/sdkconfig.h": "4be8419250c4b7cd4a4ae668e3adb56c713a4c2fc7e63f25c5e437e3aa569ab2",
+    "lib/libarduino_tinyusb.a": "c5fcd4df7cc96a2827a527f83c38a6673490afa34657ea75f2d7019638960184",
+    "lib/libbt.a": "ea1169a7357639aab5810fb6a86451d898624b59274abd8166ddf3c0ad6cff0f",
+    "include/arduino_tinyusb/tinyusb/src/class/midi/midi_host.h": "14c2e5dd5091dae25d3b5d35d5b07211de347b559a6a6e76ba3f1660802b7bec"
+  },
+  "license": "TinyUSB MIT (Ha Thach), retained LICENSE; Arduino core/SDK/BLE notices separate",
   "gpl_application_source_copied": false,
   "hardware_tested": false
 }

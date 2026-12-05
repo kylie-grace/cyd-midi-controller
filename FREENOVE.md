@@ -24,9 +24,12 @@ for USB output completion, checks USB shutdown and uses the existing timer-wake
 boot path. An unavailable Launcher/failed drain/cleanup keeps the app running
 with an error. No new bootloader, OTA metadata write or shared NVS reset.
 
-No app settings partition or SD filesystem is used. BLE/SDK radio initialization
-may use shared SDK state; it is not a claim that every runtime flash byte stays
-identical. The updater must preserve existing app images/data. No MIDI clock
+No app settings partition or SD filesystem is used. NVS/NVS-key erases are blocked
+in this app, including Arduino's automatic reset fallback. BLE uses a nonpersistent
+empty store, so this app cannot load/delete another firmware's saved BLE bonds.
+Forced authentication is disabled; retained BLE bonds are not a feature here.
+Other SDK radio initialization may use shared state; this is not a claim that
+every runtime flash byte stays identical. The updater preserves other apps/data. No MIDI clock
 receiver, SysEx updater or pedal firmware write is added.
 
 ## Build and install
@@ -34,8 +37,12 @@ receiver, SysEx updater or pedal firmware write is added.
 Read the umbrella project instructions and enter its F:-only environment.
 Build with scripts/Build-Firmware.ps1 -Component CYDMidiController. Only this
 task may use -CydStorageException under the recorded1GB owner allowance; default
-20GB reserve remains in place otherwise. Dependencies/toolchain are pinned in
-platformio.ini and reuse the installed Launcher-compatible SDK. Host checks and
+20GB reserve remains in place otherwise. The build reuses installed Arduino CLI
+1.5.1/core3.3.12, with the full Bluetooth/NimBLE and USB-MIDI-host SDK. The existing
+Launcher bootloader handles return independently of an application's SDK.
+freenove-build.json pins the board/core and flags; platformio.ini is only a
+dependency-staging profile, not a supported pio run target. Actual SDK hashes and
+library commits are checked before compiling. No shared SDK is overwritten. Host checks and
 hardware observations belong in the umbrella audit/status register.
 
 The partitions.csv here is BUILD-ONLY size metadata. Never flash it, a merged

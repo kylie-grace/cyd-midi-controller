@@ -1,0 +1,30 @@
+{
+  "arduino_cli_version": "1.5.1",
+  "arduino_core_version": "3.3.12",
+  "fqbn": "esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio,FlashSize=16M,PSRAM=opi",
+  "maximum_image_bytes": 5505024,
+  "defines": {
+    "CYD_FREENOVE": "1",
+    "CYD_PLATFORM_VERSION": "\"0.1.0-launcher.1\"",
+    "USER_SETUP_LOADED": "1",
+    "ST7796_DRIVER": "1",
+    "TFT_WIDTH": "320",
+    "TFT_HEIGHT": "480",
+    "TFT_MOSI": "11",
+    "TFT_MISO": "13",
+    "TFT_SCLK": "12",
+    "TFT_CS": "10",
+    "TFT_DC": "46",
+    "TFT_RST": "-1",
+    "SPI_FREQUENCY": "40000000",
+    "SPI_READ_FREQUENCY": "16000000",
+    "LOAD_GLCD": "1",
+    "LOAD_FONT2": "1",
+    "LOAD_FONT4": "1"
+  },
+  "libraries": {
+    "TFT_eSPI": "16e37595040eac69cd628e4bffb56fc30cad6299",
+    "SensorLib": "19a338eb271ef0ab6ad271a934cbfb2cd20086c6"
+  },
+  "linker_flags": "-Wl,--wrap=ble_store_config_init -Wl,--wrap=esp_partition_erase_range"
+}

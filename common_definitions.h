@@ -81,10 +81,12 @@ extern bool deviceConnected;
 bool midiIsConnected();
 const char *midiConnectionLabel();
 extern uint8_t midiPacket[];
+#if !defined(CYD_FREENOVE)
 class BLE2902;
 extern esp_gatt_if_t midiGattsIf;        // the GATT interface and connection sendMIDI notifies on
 extern volatile uint16_t midiConnId;     // (from the BLE stack's connect event: midiGattsEvents)
 extern BLE2902 *midiCccd;                // the MIDI characteristic's notify switch (the central turns it on)
+#endif
 extern TouchState touch;
 extern AppMode currentMode;
 

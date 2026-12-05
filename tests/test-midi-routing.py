@@ -27,6 +27,17 @@ def function(source,name):
     raise AssertionError("Unterminated function "+name)
 
 
+def class_body(source,name):
+    start=source.index("class "+name+":")
+    brace=source.index("{",start); depth=0
+    for token in re.finditer(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[{}]',source[brace:],re.S):
+        if token.group()=="{": depth+=1
+        elif token.group()=="}":
+            depth-=1
+            if not depth: return source[start:brace+token.end()]+";"
+    raise AssertionError("Unterminated class "+name)
+
+
 def main():
     budget=json.loads((ROOT/"audit/cyd-midi-storage-budget.json").read_text(encoding="utf-8-sig"))
     assert shutil.disk_usage(ROOT).free>=budget["minimum_free_bytes"],"CYD storage allowance exhausted"
@@ -35,7 +46,9 @@ def main():
     sources={name:data.decode().replace("\r\n","\n") for name,data in raw.items()}
     functions={"cydSendBleMidi":function(sources[str(ino)],"cydSendBleMidi"),
                "sendMIDI":function(sources[str(utils)],"sendMIDI"),
-               "stopAllModes":function(sources[str(utils)],"stopAllModes")}
+               "stopAllModes":function(sources[str(utils)],"stopAllModes"),
+               "MIDICallbacks":class_body(sources[str(ino)],"MIDICallbacks"),
+               "MIDICharacteristicCallbacks":class_body(sources[str(ino)],"MIDICharacteristicCallbacks")}
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
     audit=ROOT/"audit/host-tests"/(stamp+"-cyd-midi-routing"); audit.mkdir(parents=True)
     generated="\n\n".join(functions.values())+"\n"
@@ -46,7 +59,7 @@ def main():
               "exact_function_sha256":{name:sha(body.encode()) for name,body in functions.items()},
               "test_sha256":sha(test),"runner_sha256":sha(Path(__file__).read_bytes()),
               "warning_exception":"C4244 suppressed around exact production functions: original int panic-loop index is bounded0..127 before byte argument conversion.",
-              "limitations":"Exact routing/panic/BLE helper with real portable USB frame helper; mocked USB FIFO/callback timing, BLE characteristic/GATT and time. No SDK queues, radio, USB descriptors, musical-mode output or pedal behavior proof."}
+              "limitations":"Exact routing/panic/BLE helper/subscription/server callback classes with real portable USB frame helper; mocked USB FIFO/callback timing, NimBLE mbuf/GATT, BLE wrapper and time. No SDK queues, radio, USB descriptors, musical-mode output or pedal behavior proof."}
     (audit/"source-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     compiler=Path(r"C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\VC\Tools\MSVC\14.29.30133\bin\Hostx64\x64\cl.exe")
     vc=compiler.parents[3]; sdk=Path(r"C:\Program Files (x86)\Windows Kits\10"); version="10.0.19041.0"
