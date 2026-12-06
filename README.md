@@ -13,6 +13,8 @@ Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for t
 
 [Support for this fork](SUPPORT_FREENOVE.md) · [Contributing to this edition](CONTRIBUTING_FREENOVE.md)
 
+[Maintained repository](https://github.com/kylie-grace/cyd-midi-controller) · [Platform handbook](https://github.com/kylie-grace/esp32-platform)
+
 Historical private-workspace wording in the preserved README describes development provenance, not a requirement for private access. Use this edition's guides for the current source/qualification boundary; no public binary release is implied.
 
 **Upstream:** [NickCulbertson/CYD-MIDI-Controller](https://github.com/NickCulbertson/CYD-MIDI-Controller). Original authorship, Git history and license notices are retained.
