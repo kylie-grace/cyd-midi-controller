@@ -64,7 +64,8 @@ The new raw app is independently ROM-verified in the existingAC0000/C0000 slot.
 Fresh settings/boot prefix is byte-identical, and all other apps, entire Outrigger
 store and free tail verify before/after. No table, NVS/OTA, SD or other app write.
 There is4.5MiB unallocated space. An explicit restart was issued after verification;
-actual updated-UI acceptance and real USB/FM1/BLE qualification remain pending.
+the owner visually accepts the updated UI ("Awesome it’s perfect"). Individual
+mode/name taps, automatic USB return and real USB/FM1/BLE qualification remain pending.
 The initial .1 menu was visible in an owner photo and returned to a visible
 Launcher, but native USB needed a manual reset before this update; automatic
 USB return is not yet qualified. The SD library still holds the older .1 image.

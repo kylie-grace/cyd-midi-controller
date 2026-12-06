@@ -3,7 +3,17 @@
 This maintained source edition supports the Freenove touchscreen platform.
 Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for this component's integration, tested version and limitations.
 
-**Recorded status:** Roomier 0.1.0-launcher.2 installed/image-verified; updated UI acceptance, automatic USB return and real MIDI pending
+**Recorded status:** Roomier launcher.2 installed/image-verified and UI owner-accepted; automatic USB return and real MIDI pending
+
+## What this edition adds
+
+- Keep all ten musical modes, with a roomier Freenove menu, larger icons and tappable names.
+- Scale the original logical display/touch layout and add USB MIDI host alongside conditional BLE MIDI.
+- Check Launcher return and protect shared NVS/BLE storage; real MIDI qualification remains separate.
+
+[Support for this fork](SUPPORT_FREENOVE.md) · [Contributing to this edition](CONTRIBUTING_FREENOVE.md)
+
+Historical private-workspace wording in the preserved README describes development provenance, not a requirement for private access. Use this edition's guides for the current source/qualification boundary; no public binary release is implied.
 
 **Upstream:** [NickCulbertson/CYD-MIDI-Controller](https://github.com/NickCulbertson/CYD-MIDI-Controller). Original authorship, Git history and license notices are retained.
 
