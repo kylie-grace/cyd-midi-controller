@@ -1,3 +1,7 @@
+![AppDeck component branding](docs/freenove/assets/cyd-midi-controller.svg)
+
+AppDeck component branding illustration, not a screenshot.
+
 # CYD MIDI Controller — Freenove FNK0104S edition
 
 This maintained source edition supports the Freenove touchscreen platform.
@@ -13,13 +17,17 @@ Read [changes, build instructions and qualification](FREENOVE_PLATFORM.md) for t
 
 [Support for this fork](SUPPORT_FREENOVE.md) · [Contributing to this edition](CONTRIBUTING_FREENOVE.md)
 
-[Maintained repository](https://github.com/kylie-grace/cyd-midi-controller) · [Platform handbook](https://github.com/kylie-grace/esp32-platform)
+**Codex-assisted engineering under the owner's direction.** [Credits and original authorship](CREDITS_FREENOVE.md).
+
+[Maintained repository](https://github.com/kylie-grace/cyd-midi-controller)
 
 Historical private-workspace wording in the preserved README describes development provenance, not a requirement for private access. Use this edition's guides for the current source/qualification boundary; no public binary release is implied.
 
 **Upstream:** [NickCulbertson/CYD-MIDI-Controller](https://github.com/NickCulbertson/CYD-MIDI-Controller). Original authorship, Git history and license notices are retained.
 
 **Source license:** `MIT`. Dependencies and assets retain their separate terms.
+
+Media notices: [AppDeck-Artwork-LICENSE.txt](docs/freenove/assets/licenses/AppDeck-Artwork-LICENSE.txt).
 
 ---
 

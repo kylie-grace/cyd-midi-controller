@@ -1,6 +1,6 @@
 # Support: CYD MIDI Controller for Freenove
 
-[Maintained repository](https://github.com/kylie-grace/cyd-midi-controller) · [Platform handbook](https://github.com/kylie-grace/esp32-platform)
+[Maintained repository](https://github.com/kylie-grace/cyd-midi-controller)
 
 Report this edition's changes in [this maintained repository](https://github.com/kylie-grace/cyd-midi-controller/issues) when its Issues feature is enabled.
 
